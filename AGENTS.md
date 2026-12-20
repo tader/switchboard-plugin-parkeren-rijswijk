@@ -1,0 +1,1 @@
+Use Node 24 erasable TypeScript and type-only imports. Run npm ci, npm run check and npm test before pushing. Use synthetic fixtures only. Never commit account details or portal captures. Keep user guides in the plugin docs folder and development records under development/. Release Please owns version changes.
