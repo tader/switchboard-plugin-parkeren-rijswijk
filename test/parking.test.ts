@@ -70,3 +70,21 @@ test('portal write operations use the correct fields and casing', () => {
       ['permitMediaTypeID', 'permitMediaCode', ...fields.split(' ')]);
   }
 });
+
+test('every API reference entry has a matching guide row and complete request example', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const guide = await readFile(new URL('../plugins/parkeren-rijswijk/docs/parking.md', import.meta.url), 'utf8');
+  const operations = Object.values(openapi.paths).map(path => path.post);
+  assert.equal(new Set(operations.map(op => op.operationId)).size, 8);
+  for (const op of operations) {
+    assert.ok(guide.includes('| ' + op.summary + ' | `' + op.operationId + '` |'));
+    assert.ok(op.description.startsWith(op.operationId));
+    assert.ok(op.tags[0]);
+    const body = op.requestBody.content['application/json'];
+    assert.deepEqual(Object.keys(body.example).sort(), Object.keys(body.schema.properties).sort());
+  }
+  const overview = openapi.paths[prefix + 'login/getbase'].post;
+  assert.match(overview.summary, /^Active sessions.*balance.*saved plates/i);
+  assert.match(overview.description, /ActiveReservations/);
+  assert.deepEqual(overview.requestBody.content['application/json'].example, {});
+});
