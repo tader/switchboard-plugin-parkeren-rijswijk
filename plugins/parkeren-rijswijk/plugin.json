@@ -1,7 +1,7 @@
 {
   "id": "parkeren-rijswijk",
   "name": "Parkeren Rijswijk",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Manage visitor parking and saved plates, check remaining credit and review parking and transaction history.",
   "icon": "icon.svg"
 }
