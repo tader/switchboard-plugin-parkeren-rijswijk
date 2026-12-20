@@ -5,9 +5,30 @@ services: [parkeren-rijswijk]
 
 Connect with the pass number and password you use for the [visitor portal](https://parkeren.rijswijk.nl/DVSPortal/). Keep leading zeros. Only grant this connection to clients you trust to spend parking credit, end sessions and read personal data. Plate numbers and permit codes can appear in request logs.
 
-## Check credit and active sessions
+## Find an operation
 
-Call `getParkingOverview` with `{}`. Choose the right entry under `Permits[].PermitMedias[]`. Copy its numeric `TypeID` to `permitMediaTypeID` and its string `Code` to `permitMediaCode` for all other requests. Preserve leading zeros.
+In **API reference**, search by the visible label or the operation ID. All eight operations use POST. The overview and history requests only read data.
+
+| API reference label | Operation ID | What it does |
+|---|---|---|
+| Active sessions, balance & saved plates | `getParkingOverview` | Read all passes and their current state with `{}` |
+| Start visitor parking | `startParking` | Book a plate for a specific time window |
+| Stop parking | `stopParking` | End one session immediately |
+| Add or edit a saved plate | `savePlate` | Create or change a bookmark |
+| Remove a saved plate | `removePlate` | Delete a bookmark |
+| Past parking sessions | `parkingHistory` | Review previous sessions and units used |
+| Top-ups and purchases | `topUpHistory` | Review purchase dates, units and amounts |
+| Balance transfers | `transferHistory` | Review credit moved between passes |
+
+## Find active parking sessions
+
+Select **Active sessions, balance & saved plates** (`POST /DVSPortal/api/login/getbase`), send `{}` and open `Permits[] → PermitMedias[] → ActiveReservations[]` in the response. An empty array means that pass has no active sessions. Check each pass if you have several.
+
+Each entry includes `LicensePlate.Value`, `ValidFrom`, `ValidUntil`, `Units` and `ReservationID`. The plate name may be empty. Use the reservation ID from this list to stop the matching vehicle.
+
+## Check credit and select a pass
+
+In the overview, choose the right entry under `Permits[].PermitMedias[]`. Copy its numeric `TypeID` to `permitMediaTypeID` and its string `Code` to `permitMediaCode` for all other requests. Preserve leading zeros.
 
 Read `Balance` using the parent permit's `UnitFormat`. For format 3, 150 means 2 hours and 30 minutes. Format 4 also counts minutes. Format 0 counts euro cents. The permit's `UnitPrice` is the price per unit.
 
