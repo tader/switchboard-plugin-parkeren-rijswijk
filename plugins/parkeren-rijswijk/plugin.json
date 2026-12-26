@@ -3,5 +3,157 @@
   "name": "Parkeren Rijswijk",
   "version": "1.1.0",
   "description": "Manage visitor parking and saved plates, check remaining credit and review parking and transaction history.",
-  "icon": "icon.svg"
+  "icon": "icon.svg",
+  "main": "isolated.ts",
+  "modules": [
+    "index.ts",
+    "api.ts"
+  ],
+  "apiReference": "openapi.json",
+  "permissions": {
+    "version": 1,
+    "required": [
+      {
+        "type": "network.http",
+        "rules": [
+          {
+            "origin": "https://parkeren.rijswijk.nl",
+            "path": "/DVSPortal/api/login/getbase",
+            "methods": [
+              "POST"
+            ],
+            "adapterRoute": "exact",
+            "adapter": {
+              "base": "/",
+              "methods": [
+                {
+                  "id": "pass",
+                  "name": "Parkeerpas",
+                  "fields": [
+                    {
+                      "key": "username",
+                      "label": "Pasnummer",
+                      "required": true,
+                      "type": "secret"
+                    },
+                    {
+                      "key": "password",
+                      "label": "Wachtwoord / pincode",
+                      "required": true,
+                      "type": "secret"
+                    }
+                  ]
+                }
+              ],
+              "headers": [
+                "cookie",
+                "x-xsrf-token"
+              ],
+              "credentials": [
+                "username",
+                "password",
+                "session",
+                "xsrf",
+                "issued"
+              ],
+              "config": [],
+              "requests": [
+                {
+                  "url": "https://parkeren.rijswijk.nl/DVSPortal/api/login",
+                  "methods": [
+                    "POST"
+                  ],
+                  "cookies": true
+                }
+              ]
+            }
+          },
+          {
+            "origin": "https://parkeren.rijswijk.nl",
+            "path": "/DVSPortal/api/history/reservations",
+            "methods": [
+              "POST"
+            ],
+            "adapterRoute": "exact"
+          },
+          {
+            "origin": "https://parkeren.rijswijk.nl",
+            "path": "/DVSPortal/api/history/upgrades",
+            "methods": [
+              "POST"
+            ],
+            "adapterRoute": "exact"
+          },
+          {
+            "origin": "https://parkeren.rijswijk.nl",
+            "path": "/DVSPortal/api/history/movebalances",
+            "methods": [
+              "POST"
+            ],
+            "adapterRoute": "exact"
+          }
+        ]
+      },
+      {
+        "type": "secrets.read",
+        "name": "session"
+      }
+    ],
+    "optional": [
+      {
+        "feature": "write",
+        "reason": "Start and stop visitor parking using your parking credit",
+        "grants": [
+          {
+            "type": "network.http",
+            "rules": [
+              {
+                "origin": "https://parkeren.rijswijk.nl",
+                "path": "/DVSPortal/api/reservation/create",
+                "methods": [
+                  "POST"
+                ],
+                "adapterRoute": "exact"
+              },
+              {
+                "origin": "https://parkeren.rijswijk.nl",
+                "path": "/DVSPortal/api/reservation/end",
+                "methods": [
+                  "POST"
+                ],
+                "adapterRoute": "exact"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "feature": "plates",
+        "reason": "Add, edit and delete saved license plates",
+        "grants": [
+          {
+            "type": "network.http",
+            "rules": [
+              {
+                "origin": "https://parkeren.rijswijk.nl",
+                "path": "/DVSPortal/api/permitmedialicenseplate/upsert",
+                "methods": [
+                  "POST"
+                ],
+                "adapterRoute": "exact"
+              },
+              {
+                "origin": "https://parkeren.rijswijk.nl",
+                "path": "/DVSPortal/api/permitmedialicenseplate/remove",
+                "methods": [
+                  "POST"
+                ],
+                "adapterRoute": "exact"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
 }

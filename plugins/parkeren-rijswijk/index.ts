@@ -1,9 +1,9 @@
 import type { AuthMethod, PluginInstance } from './types/api.d.ts';
 import { openapi, origin, prefix, routes } from './api.ts';
 
-async function login(username: string, password: string, signal?: AbortSignal) {
+async function login(request: typeof fetch, username: string, password: string, signal?: AbortSignal) {
   const timeout = AbortSignal.timeout(15000);
-  const response = await fetch(origin + prefix + 'login', {
+  const response = await request(origin + prefix + 'login', {
     method: 'POST', redirect: 'error',
     signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
     headers: { 'content-type': 'application/json' },
@@ -28,32 +28,34 @@ async function login(username: string, password: string, signal?: AbortSignal) {
 }
 
 const allowed = new Set(Object.keys(routes).map(path => origin + prefix + path));
-const method: AuthMethod = {
-  id: 'pass', name: 'Parkeerpas',
-  fields: [
-    { key: 'username', label: 'Pasnummer', required: true, type: 'secret' },
-    { key: 'password', label: 'Wachtwoord / pincode', required: true, type: 'secret' },
-  ],
-  async connect({ config }) {
-    return { credentials: await login(config.username, config.password), config: {}, account: { label: 'Parkeerpas Rijswijk' } };
-  },
-  async authorize(req, conn, { force, signal }) {
-    if (req.method !== 'POST' || !allowed.has(req.url.href)) throw new Error('Unsupported parking request.');
-    let credentials = conn.credentials;
-    if (force || Date.now() - credentials.issued >= 240000) {
-      credentials = await login(credentials.username, credentials.password, signal);
-    }
-    for (const key of [...req.headers.keys()]) req.headers.delete(key);
-    req.headers.set('content-type', 'application/json');
-    req.headers.set('cookie', '__Host-DVS-Cookie=' + credentials.session + '; __Host-Xsrf-DVSPortal=' + credentials.xsrf);
-    req.headers.set('x-xsrf-token', credentials.xsrf);
-    if (credentials !== conn.credentials) return { credentials };
-  },
-};
+function method(request: typeof fetch): AuthMethod {
+  return {
+    id: 'pass', name: 'Parkeerpas',
+    fields: [
+      { key: 'username', label: 'Pasnummer', required: true, type: 'secret' },
+      { key: 'password', label: 'Wachtwoord / pincode', required: true, type: 'secret' },
+    ],
+    async connect({ config }) {
+      return { credentials: await login(request, config.username, config.password), config: {}, account: { label: 'Parkeerpas Rijswijk' } };
+    },
+    async authorize(req, conn, { force, signal }) {
+      if (req.method !== 'POST' || !allowed.has(req.url.href)) throw new Error('Unsupported parking request.');
+      let credentials = conn.credentials;
+      if (force || Date.now() - credentials.issued >= 240000) {
+        credentials = await login(request, credentials.username, credentials.password, signal);
+      }
+      for (const key of [...req.headers.keys()]) req.headers.delete(key);
+      req.headers.set('content-type', 'application/json');
+      req.headers.set('cookie', '__Host-DVS-Cookie=' + credentials.session + '; __Host-Xsrf-DVSPortal=' + credentials.xsrf);
+      req.headers.set('x-xsrf-token', credentials.xsrf);
+      if (credentials !== conn.credentials) return { credentials };
+    },
+  };
+}
 
-export default function setup(): PluginInstance {
+export default function setup(request: typeof fetch = (...args) => fetch(...args)): PluginInstance {
   return { services: [{
     id: 'parkeren-rijswijk', name: 'Parkeren Rijswijk', baseUrl: origin,
-    allowedHosts: [new URL(origin).host], openapi, authMethods: [method],
+    allowedHosts: [new URL(origin).host], openapi, authMethods: [method(request)],
   }] };
 }

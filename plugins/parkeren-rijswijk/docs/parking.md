@@ -3,6 +3,10 @@ title: Parkeren Rijswijk
 services: [parkeren-rijswijk]
 ---
 
+Switchboard runs the sign-in code in an isolated process. The plugin reads your pass number, password and session cookies so it can renew the session. Switchboard stores these credentials encrypted. The required permissions cover sign-in, overview and history. Starting and stopping parking and managing saved plates are two separate options. An administrator must approve each option before you can enable it on a connection.
+
+Before upgrading, back up the Switchboard database and encryption key. A reviewed offline migration preserves the pass and session. The migrated connection initially permits only the overview and history. Reconnect and enable the desired options to spend credit, end sessions or manage saved plates.
+
 Connect with the pass number and password you use for the [visitor portal](https://parkeren.rijswijk.nl/DVSPortal/). Keep leading zeros. Only grant this connection to clients you trust to spend parking credit, end sessions and read personal data. Plate numbers and permit codes can appear in request logs.
 
 ## Find an operation
