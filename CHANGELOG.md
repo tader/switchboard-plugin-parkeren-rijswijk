@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.2.0](https://github.com/tader/switchboard-plugin-parkeren-rijswijk/compare/v1.1.0...v1.2.0) (2026-12-26)
+
+
+### Features
+
+* isolate sign-in and require explicit API permissions ([#5](https://github.com/tader/switchboard-plugin-parkeren-rijswijk/issues/5)) ([f07a1e0](https://github.com/tader/switchboard-plugin-parkeren-rijswijk/commit/f07a1e0189cf278bdaca12459f51f5d2b007101e))
+
+
+### Bug Fixes
+
+* make active sessions easy to find and document all parking operations ([#3](https://github.com/tader/switchboard-plugin-parkeren-rijswijk/issues/3)) ([ee89ff4](https://github.com/tader/switchboard-plugin-parkeren-rijswijk/commit/ee89ff4b6c9fbe70d162a85c7eff109143a4af82))
+
 ## [1.1.0](https://github.com/tader/switchboard-plugin-parkeren-rijswijk/compare/v1.0.0...v1.1.0) (2026-12-20)
 
 
