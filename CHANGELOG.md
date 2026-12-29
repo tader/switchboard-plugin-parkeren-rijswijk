@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.0.0](https://github.com/tader/switchboard-plugin-parkeren-rijswijk/compare/v1.2.0...v2.0.0) (2026-12-29)
+
+
+### ⚠ BREAKING CHANGES
+
+* restore the classic plugin implementation for the pre-isolation runtime ([#6](https://github.com/tader/switchboard-plugin-parkeren-rijswijk/issues/6))
+
+### Features
+
+* restore the classic plugin implementation for the pre-isolation runtime ([#6](https://github.com/tader/switchboard-plugin-parkeren-rijswijk/issues/6)) ([073d613](https://github.com/tader/switchboard-plugin-parkeren-rijswijk/commit/073d6139ce72d9b4d36187e3df07762535c6fa59))
+
 ## [1.2.0](https://github.com/tader/switchboard-plugin-parkeren-rijswijk/compare/v1.1.0...v1.2.0) (2026-12-26)
 
 
